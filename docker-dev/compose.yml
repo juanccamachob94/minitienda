@@ -1,0 +1,22 @@
+name: minitienda
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-oracle}
+    ports:
+      - '${ORACLE_PORT:-1521}:1521'
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./oracle/initdb:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+      start_interval: 2s
+volumes:
+  oracle_data:
