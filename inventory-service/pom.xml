@@ -41,6 +41,31 @@
             <scope>runtime</scope>
             <optional>true</optional>
         </dependency>
+
+        <!-- Acceso a base de datos con JDBC (DataSource, pool Hikari, JdbcClient) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <!-- Migraciones: crea y versiona las tablas al arrancar -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+
+        <!-- Soporte de Oracle para Flyway (desde Flyway 10 va aparte) -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-oracle</artifactId>
+        </dependency>
+
+        <!-- Driver JDBC de Oracle: solo se necesita al ejecutar -->
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc17</artifactId>
+            <scope>runtime</scope>
+        </dependency>
     </dependencies>
 
     <!-- 4. Cómo se construye: empaqueta un jar ejecutable y habilita spring-boot:run -->
