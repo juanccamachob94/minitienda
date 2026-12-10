@@ -19,4 +19,11 @@ public class ProductService {
     public List<Product> findAll() {
         return products;
     }
+
+    public Product findBySku(String sku) {
+        return products.stream()
+            .filter(product -> product.sku().equals(sku))
+            .findFirst()
+            .orElseThrow(() -> new ProductNotFoundException(sku));
+    }
 }

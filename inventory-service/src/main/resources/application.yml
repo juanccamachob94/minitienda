@@ -3,3 +3,6 @@ server:
 spring:
   application:
     name: inventory-service
+  mvc:
+    problemdetails:
+      enabled: true
