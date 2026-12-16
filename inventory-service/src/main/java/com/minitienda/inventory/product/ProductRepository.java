@@ -31,4 +31,11 @@ public class ProductRepository {
                 .query(Product.class)
                 .optional();
     }
+
+    public List<Product> findBySkus(List<String> skus) {
+        return jdbc.sql(SELECT_CATALOG + " WHERE sku IN (:skus) ORDER BY category, name")
+            .param("skus", skus)
+            .query(Product.class)
+            .list();
+    }
 }

@@ -11,8 +11,10 @@ public class ProductService {
         this.repository = repository;
     }
 
-    public List<Product> findAll() {
-        return repository.findAll();
+    public List<Product> findAll(List<String> skus) {
+        if (skus == null || skus.isEmpty())
+            return repository.findAll();
+        return repository.findBySkus(skus);
     }
 
     public Product findBySku(String sku) {
