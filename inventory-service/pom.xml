@@ -66,6 +66,12 @@
             <artifactId>ojdbc17</artifactId>
             <scope>runtime</scope>
         </dependency>
+
+        <!-- Validation -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
     </dependencies>
 
     <!-- 4. Cómo se construye: empaqueta un jar ejecutable y habilita spring-boot:run -->

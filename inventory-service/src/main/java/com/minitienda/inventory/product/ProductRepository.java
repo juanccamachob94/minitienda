@@ -38,4 +38,16 @@ public class ProductRepository {
             .query(Product.class)
             .list();
     }
+
+    public int restock(String sku, int quantity) {
+        return jdbc.sql("""
+            UPDATE stock
+                SET available = available + :quantity,
+                UPDATED_AT = SYSTIMESTAMP
+            WHERE sku = :sku
+        """)
+        .param("sku", sku)
+        .param("quantity", quantity)
+        .update();
+    }
 }

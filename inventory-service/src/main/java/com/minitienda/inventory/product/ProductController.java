@@ -8,6 +8,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 // Nuevo:
 import org.springframework.web.bind.annotation.PathVariable;
 
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
+
 import java.util.List;
 
 @RestController
@@ -30,5 +34,13 @@ public class ProductController {
     @GetMapping("/{sku}")
     public Product findBySku(@PathVariable String sku) {
         return productService.findBySku(sku);
+    }
+
+    @PostMapping("/{sku}/restock")
+    public Product restock(
+        @PathVariable String sku,
+        @Valid @RequestBody RestockRequest request
+    ) {
+        return productService.restock(sku, request.quantity());
     }
 }

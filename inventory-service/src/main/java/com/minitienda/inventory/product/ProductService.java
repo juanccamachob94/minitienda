@@ -1,6 +1,7 @@
 package com.minitienda.inventory.product;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
@@ -20,5 +21,13 @@ public class ProductService {
     public Product findBySku(String sku) {
         return repository.findBySku(sku)
                 .orElseThrow(() -> new ProductNotFoundException(sku));
+    }
+
+    @Transactional
+    public Product restock(String sku, int quantity) {
+        int update = repository.restock(sku, quantity);
+        if (update == 0)
+            throw new ProductNotFoundException(sku);
+        return findBySku(sku);
     }
 }
