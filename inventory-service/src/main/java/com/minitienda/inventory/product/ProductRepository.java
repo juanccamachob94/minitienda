@@ -43,7 +43,7 @@ public class ProductRepository {
         return jdbc.sql("""
             UPDATE stock
                 SET available = available + :quantity,
-                UPDATED_AT = SYSTIMESTAMP
+                updated_at = SYSTIMESTAMP
             WHERE sku = :sku
         """)
         .param("sku", sku)
