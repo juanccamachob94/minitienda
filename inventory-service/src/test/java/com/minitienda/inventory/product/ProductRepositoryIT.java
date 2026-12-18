@@ -16,6 +16,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.oracle.OracleContainer;
 
+import org.springframework.jdbc.core.simple.JdbcClient;
+
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(ProductRepository.class)
@@ -25,6 +27,9 @@ public class ProductRepositoryIT {
     @Container
     @ServiceConnection
     static OracleContainer oracle = new OracleContainer("gvenzl/oracle-free:23-slim-faststart");
+
+    @Autowired
+    JdbcClient jdbc;
 
     @Autowired
     ProductRepository repository;
@@ -63,5 +68,24 @@ public class ProductRepositoryIT {
     @Test
     void restockDevuelveCeroSiElSkuNoExiste() {
         assertThat(repository.restock("NOPE", 5)).isZero();
+    }
+
+    @Test
+    void restockQuedaRegistradoEnStockMovements() {
+        repository.restock("KB-001", 5);
+
+        Integer delta = jdbc.sql(
+            """
+                SELECT delta_available
+                FROM stock_movements
+                WHERE sku = 'KB-001'
+                ORDER BY id DESC
+                FETCH FIRST 1 ROW ONLY
+            """
+        )
+            .query(Integer.class)
+            .single();
+
+        assertThat(delta).isEqualTo(5);
     }
 }
