@@ -87,7 +87,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- IT -->
+        <!-- IT contenedor -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-testcontainers</artifactId>
