@@ -21,6 +21,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.mockito.BDDMockito.willThrow;
+
 @ExtendWith(MockitoExtension.class)
 public class ProductServiceTest {
     @Mock
@@ -66,8 +68,8 @@ public class ProductServiceTest {
     }
 
     @Test
-    void restockLanzaNotFoundSiNoSeActualizaNingunaFila() {
-        given(repository.restock("NOPE", 5)).willReturn(0);
+    void restockPropagaNotFoundSinConsultarElProducto() {
+        willThrow(new ProductNotFoundException("NOPE")).given(repository).restock("NOPE", 5);
 
         assertThatThrownBy(() -> service.restock("NOPE", 5))
                 .isInstanceOf(ProductNotFoundException.class);
@@ -76,12 +78,12 @@ public class ProductServiceTest {
 
     @Test
     void restockDevuelveElProductoActualizado() {
-        given(repository.restock("KB-001", 5)).willReturn(1);
         given(repository.findBySku("KB-001")).willReturn(Optional.of(teclado()));
 
         Product result = service.restock("KB-001", 5);
 
         assertThat(result.sku()).isEqualTo("KB-001");
+        verify(repository).restock("KB-001", 5);
     }
 
     private static Product teclado() {

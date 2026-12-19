@@ -18,6 +18,9 @@ import org.testcontainers.oracle.OracleContainer;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.springframework.dao.DataAccessException;
+
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(ProductRepository.class)
@@ -59,15 +62,23 @@ public class ProductRepositoryIT {
     void restockSumaAlDisponible() {
         int antes = repository.findBySku("KB-001").orElseThrow().available();
 
-        int filas = repository.restock("KB-001", 5);
+        repository.restock("KB-001", 5);
 
-        assertThat(filas).isEqualTo(1);
         assertThat(repository.findBySku("KB-001").orElseThrow().available()).isEqualTo(antes + 5);
     }
 
     @Test
-    void restockDevuelveCeroSiElSkuNoExiste() {
-        assertThat(repository.restock("NOPE", 5)).isZero();
+    void restockLanzaNotFoundSiElSkuNoExiste() {
+        assertThatThrownBy(() -> repository.restock("NOPE", 5))
+            .isInstanceOf(ProductNotFoundException.class)
+            .hasMessage("El producto NOPE no existe");
+    }
+
+    @Test
+    void plsqlRechazaCantidadesNoPositivas() {
+        assertThatThrownBy(() -> repository.restock("KB-001", 0))
+            .isInstanceOf(DataAccessException.class)
+            .hasMessageContaining("ORA-20101");
     }
 
     @Test

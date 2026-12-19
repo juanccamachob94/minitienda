@@ -6,12 +6,17 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.sql.SQLException;
+
+import org.springframework.dao.DataAccessException;
+
 @Repository
 public class ProductRepository {
     private static final String SELECT_CATALOG = """
             SELECT sku, name, description, category, price, available, reserved
               FROM v_catalog
             """;
+    private static final int PRODUCT_NOT_FOUND = 20102;
 
     private final JdbcClient jdbc;
 
@@ -39,6 +44,7 @@ public class ProductRepository {
             .list();
     }
 
+    /*
     public int restock(String sku, int quantity) {
         return jdbc.sql("""
             UPDATE stock
@@ -49,5 +55,23 @@ public class ProductRepository {
         .param("sku", sku)
         .param("quantity", quantity)
         .update();
+    }
+    */
+
+    public void restock(String sku, int quantity) {
+        try {
+            jdbc.sql("CALL pkg_inventory.restock(:sku, :quantity)")
+                .param("sku", sku)
+                .param("quantity", quantity)
+                .update();
+        } catch (DataAccessException ex) {
+            if (oracleErrorCode(ex) == PRODUCT_NOT_FOUND)
+                throw new ProductNotFoundException(sku);
+            throw ex;
+        }
+    }
+
+    private static int oracleErrorCode(DataAccessException ex) {
+        return ex.getCause() instanceof SQLException sql ? sql.getErrorCode() : 0;
     }
 }

@@ -25,9 +25,7 @@ public class ProductService {
 
     @Transactional
     public Product restock(String sku, int quantity) {
-        int updated = repository.restock(sku, quantity);
-        if (updated == 0)
-            throw new ProductNotFoundException(sku);
+        repository.restock(sku, quantity);
         return findBySku(sku);
     }
 }
