@@ -15,3 +15,13 @@ spring:
     password: ${DB_PASSWORD:inventory_pwd}
     hikari:
       maximum-pool-size: 5
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: inventory-service
+      auto-offset-reset: earliest
+    listener:
+      ack-mode: record
+app:
+  topics:
+    orders-created: shop.orders.created
