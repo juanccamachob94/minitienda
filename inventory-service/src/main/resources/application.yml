@@ -20,8 +20,12 @@ spring:
     consumer:
       group-id: inventory-service
       auto-offset-reset: earliest
+    producer:
+      acks: all
     listener:
       ack-mode: record
+
 app:
   topics:
     orders-created: shop.orders.created
+    inventory-results: shop.inventory.results

@@ -8,8 +8,10 @@ import org.springframework.kafka.support.converter.StringJacksonJsonMessageConve
 
 import tools.jackson.databind.json.JsonMapper;
 
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 @Configuration
+@EnableConfigurationProperties(AppTopics.class)
 public class KafkaConfig {
     @Bean
     RecordMessageConverter kafkaMessageConverter(JsonMapper jsonMapper) {
