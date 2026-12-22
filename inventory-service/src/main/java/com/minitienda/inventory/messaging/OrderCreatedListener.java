@@ -40,6 +40,8 @@ public class OrderCreatedListener {
             offset
         );
 
+        validate(event);
+
         List<ReservationLine> lines = event.items().stream()
             .map(item -> new ReservationLine(item.sku(), item.quantity()))
             .toList();
@@ -54,5 +56,10 @@ public class OrderCreatedListener {
             );
 
         publisher.publish(event.orderId(), result);
+    }
+
+    private static void validate(OrderCreatedEvent event) {
+        if (event.items() == null || event.items().isEmpty())
+            throw new InvalidOrderEventException(event.orderId(), "no tiene items");
     }
 }

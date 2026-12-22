@@ -53,7 +53,10 @@ public class KafkaConfig {
         };
 
         DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, new FixedBackOff(1_000L, 3));
-        handler.addNotRetryableExceptions(InvalidReservationException.class);
+        handler.addNotRetryableExceptions(
+            InvalidReservationException.class,
+            InvalidOrderEventException.class
+        );
         return handler;
     }
 }
