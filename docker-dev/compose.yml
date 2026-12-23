@@ -1,5 +1,25 @@
 name: minitienda
 
+# Configuración común de los servicios Java
+x-java-app: &java-app
+  restart: unless-stopped
+  mem_limit: 640m
+  environment: &java-env
+    JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75 -XX:+UseSerialGC -Xss512k
+    KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+  depends_on: &java-depends
+    kafka:
+      condition: service_healthy
+    kafka-init:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ['CMD-SHELL', 'curl -sf http://localhost:$${SERVER_PORT}/actuator/health > /dev/null']
+    interval: 10s
+    timeout: 5s
+    retries: 18
+    start_period: 20s
+    start_interval: 2s
+
 services:
   oracle:
     image: gvenzl/oracle-free:23-slim-faststart
@@ -61,6 +81,21 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
     ports:
       - '${KAFKA_UI_PORT:-8090}:8080'
+  inventory-service:
+    <<: *java-app
+    build:
+      context: ../inventory-service
+    profiles: [inventory-service]
+    environment:
+      <<: *java-env
+      SERVER_PORT: 8082
+      DB_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+    ports:
+      - '8082:8082'
+    depends_on:
+      <<: *java-depends
+      oracle:
+        condition: service_healthy
 volumes:
   oracle_data:
   kafka_data:
