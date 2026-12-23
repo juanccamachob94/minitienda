@@ -1,0 +1,17 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: order-service
+  mvc:
+    problemdetails:
+      enabled: true
+  web:
+    locale: es
+    locale-resolver: fixed
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@localhost:1521/FREEPDB1}
+    username: ${DB_USER:orders}
+    password: ${DB_PASSWORD:orders_pwd}
+    hikari:
+      maximum-pool-size: 5
