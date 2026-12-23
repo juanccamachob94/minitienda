@@ -8,8 +8,6 @@ import org.springframework.stereotype.Repository;
 
 import com.minitienda.inventory.db.OracleErrors;
 
-import java.sql.SQLException;
-
 import org.springframework.dao.DataAccessException;
 
 @Repository

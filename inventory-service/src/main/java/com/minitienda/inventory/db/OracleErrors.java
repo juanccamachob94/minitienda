@@ -6,7 +6,7 @@ import org.springframework.dao.DataAccessException;
 
 /**
  * Códigos de error que lanza PKG_INVENTORY con RAISE_APPLICATION_ERROR
- * Deben coincidir con las constantes de la aplicación del paquete (R__pkg_inventory.sql)
+ * Deben coincidir con las constantes de la especificación del paquete (R__pkg_inventory.sql)
  */
 public final class OracleErrors {
     public static final int INVALID_INPUT = 20101;
