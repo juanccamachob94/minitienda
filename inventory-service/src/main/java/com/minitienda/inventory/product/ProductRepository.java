@@ -6,6 +6,8 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import com.minitienda.inventory.db.OracleErrors;
+
 import java.sql.SQLException;
 
 import org.springframework.dao.DataAccessException;
@@ -16,7 +18,6 @@ public class ProductRepository {
             SELECT sku, name, description, category, price, available, reserved
               FROM v_catalog
             """;
-    private static final int PRODUCT_NOT_FOUND = 20102;
 
     private final JdbcClient jdbc;
 
@@ -65,13 +66,9 @@ public class ProductRepository {
                 .param("quantity", quantity)
                 .update();
         } catch (DataAccessException ex) {
-            if (oracleErrorCode(ex) == PRODUCT_NOT_FOUND)
+            if (OracleErrors.errorCode(ex) == OracleErrors.PRODUCT_NOT_FOUND)
                 throw new ProductNotFoundException(sku);
             throw ex;
         }
-    }
-
-    private static int oracleErrorCode(DataAccessException ex) {
-        return ex.getCause() instanceof SQLException sql ? sql.getErrorCode() : 0;
     }
 }

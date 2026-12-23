@@ -13,12 +13,12 @@ import org.springframework.jdbc.core.SqlParameter;
 import org.springframework.jdbc.core.simple.SimpleJdbcCall;
 import org.springframework.stereotype.Repository;
 
+import com.minitienda.inventory.db.OracleErrors;
+
 import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 public class ReservationRepository {
-    private static final int INVALID_INPUT = 20101;
-
     private final SimpleJdbcCall reserveStock;
     private final JsonMapper jsonMapper;
 
@@ -31,7 +31,7 @@ public class ReservationRepository {
         try {
             return buildReservationResult(this.executeReserveStock(orderId, lines));
         } catch(DataAccessException ex) {
-            if (oracleErrorCode(ex) == INVALID_INPUT)
+            if (OracleErrors.errorCode(ex) == OracleErrors.INVALID_INPUT)
                 throw new InvalidReservationException(orderId, ex);
             throw ex;
         }
@@ -46,10 +46,6 @@ public class ReservationRepository {
         "p_order_id", orderId,
         "p_items_json", this.jsonMapper.writeValueAsString(lines)
         );
-    }
-
-    private static int oracleErrorCode(DataAccessException ex) {
-        return ex.getCause() instanceof SQLException sql ? sql.getErrorCode() : 0;
     }
 
     private static ReservationResult buildReservationResult(Map<String, Object> out) {
