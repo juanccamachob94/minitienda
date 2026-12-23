@@ -19,6 +19,14 @@ CREATE OR REPLACE PACKAGE pkg_orders AS
     p_customer_email  IN VARCHAR2,
     p_items_json      IN CLOB
   ) RETURN NUMBER;
+
+  -- Cambia el estado y encola OrderStatusChanged.
+  -- Devuelve 1 si cambió y 0 si ya estaba en ese estado (idempotente).
+  FUNCTION change_status(
+    p_order_id    IN NUMBER,
+    p_new_status  IN VARCHAR2,
+    p_reason      IN VARCHAR2 DEFAULT NULL
+  ) RETURN NUMBER;
 END pkg_orders;
 /
 
@@ -145,6 +153,74 @@ CREATE OR REPLACE PACKAGE BODY pkg_orders AS
       ROLLBACK TO sp_create_order;
       RAISE;
   END create_order;
+
+  FUNCTION change_status(
+    p_order_id    IN NUMBER,
+    p_new_status  IN VARCHAR2,
+    p_reason      IN VARCHAR2 DEFAULT NULL
+  ) RETURN NUMBER IS
+    l_old_status  orders.status%TYPE;
+    l_email       orders.customer_email%TYPE;
+    l_total       orders.total%TYPE;
+    l_event_id    VARCHAR2(32);
+    l_occurred_at VARCHAR2(30);
+    l_payload     CLOB;
+  BEGIN
+    SAVEPOINT sp_change_status;
+
+    BEGIN
+      SELECT status, customer_email, total
+        INTO l_old_status, l_email, l_total
+        FROM orders
+       WHERE id = p_order_id
+         FOR UPDATE;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(c_order_not_found, 'El pedido ' || p_order_id || ' no existe');
+    END;
+
+    -- Mismo estado: el evento llegó repetido, no hay nada que hacer
+    IF l_old_status = p_new_status THEN
+      RETURN 0;
+    END IF;
+
+    -- Única transición válida: PENDING -> CONFIRMED | REJECTED
+    IF l_old_status <> c_pending OR p_new_status NOT IN (c_confirmed, c_rejected) THEN
+      RAISE_APPLICATION_ERROR(c_invalid_transition,
+        'El pedido ' || p_order_id || ' no puede pasar de ' || l_old_status || ' a ' || p_new_status);
+    END IF;
+
+    UPDATE orders
+       SET status = p_new_status,
+           status_reason = p_reason
+     WHERE id = p_order_id;
+
+    l_event_id := new_event_id();
+    l_occurred_at := now_iso();
+
+    SELECT JSON_OBJECT(
+             'eventId'        VALUE l_event_id,
+             'eventType'      VALUE 'OrderStatusChanged',
+             'occurredAt'     VALUE l_occurred_at,
+             'orderId'        VALUE p_order_id,
+             'customerEmail'  VALUE l_email,
+             'previousStatus' VALUE l_old_status,
+             'status'         VALUE p_new_status,
+             'reason'         VALUE p_reason,
+             'total'          VALUE l_total
+             RETURNING CLOB
+           )
+      INTO l_payload
+      FROM dual;
+
+    enqueue(p_order_id, 'OrderStatusChanged', c_topic_status_changed, l_payload);
+
+    RETURN 1;
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK TO sp_change_status;
+      RAISE;
+  END change_status;
 
 END pkg_orders;
 /
