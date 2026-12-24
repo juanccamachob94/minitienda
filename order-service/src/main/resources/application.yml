@@ -23,3 +23,9 @@ spring:
       hibernate:
         type.preferred_instant_jdbc_type: TIMESTAMP
         jdbc.time_zone: UTC
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 5s
+app:
+  inventory-url: ${INVENTORY_URL:http://localhost:8082}

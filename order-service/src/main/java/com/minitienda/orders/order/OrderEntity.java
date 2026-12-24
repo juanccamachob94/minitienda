@@ -33,10 +33,10 @@ public class OrderEntity {
     @Column(name = "CUSTOMER_EMAIL")
     private String customerEmail;
 
-    @Column(name = "STATUS_REASON")
+    @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    @Enumerated(EnumType.STRING)
+    @Column(name = "STATUS_REASON")
     private String statusReason;
 
     private BigDecimal total;
