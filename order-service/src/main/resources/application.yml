@@ -29,10 +29,17 @@ spring:
       read-timeout: 5s
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
     producer:
       acks: all
+    listener:
+      ack-mode: record
 app:
   inventory-url: ${INVENTORY_URL:http://localhost:8082}
-  outbo:
+  topics:
+    inventory-results: shop.inventory.results
+  outbox:
     poll-interval-ms: 500
     batch size: 50

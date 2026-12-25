@@ -15,6 +15,7 @@ import java.sql.Types;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 
 import org.springframework.dao.DataAccessException;
 
@@ -29,10 +30,12 @@ import com.minitienda.orders.db.OracleErrors;
 @Repository
 public class OrderProcedures {
     private final SimpleJdbcCall createOrder;
+    private final SimpleJdbcCall changeStatus;
     private final JsonMapper jsonMapper;
 
     public OrderProcedures(JdbcTemplate jdbcTemplate, JsonMapper jsonMapper) {
         this.createOrder = buildCreateOrder(jdbcTemplate);
+        this.changeStatus = buildChangeStatus(jdbcTemplate);
         this.jsonMapper = jsonMapper;
     }
 
@@ -53,6 +56,22 @@ public class OrderProcedures {
         }
     }
 
+    @Transactional
+    public boolean changeStatus(long orderId, OrderStatus newStatus, String reason) {
+        try {
+            Map<String, Object> params = new HashMap<>();
+            params.put("p_order_id", orderId);
+            params.put("p_new_status", newStatus.name());
+            params.put("p_reason", reason);
+
+            BigDecimal changed = changeStatus.executeFunction(BigDecimal.class, params);
+
+            return changed.intValue() == 1;
+        } catch (DataAccessException ex) {
+            throw translate(ex);
+        }
+    }
+
     private static SimpleJdbcCall buildCreateOrder(JdbcTemplate jdbcTemplate) {
         return new SimpleJdbcCall(jdbcTemplate)
             .withCatalogName("pkg_orders")
@@ -62,6 +81,19 @@ public class OrderProcedures {
                 new SqlOutParameter("return", Types.NUMERIC),
                 new SqlParameter("p_customer_email", Types.VARCHAR),
                 new SqlParameter("p_items_json", Types.CLOB)
+            );
+    }
+
+    private static SimpleJdbcCall buildChangeStatus(JdbcTemplate jdbcTemplate) {
+        return new SimpleJdbcCall(jdbcTemplate)
+            .withCatalogName("pkg_orders")
+            .withFunctionName("change_status")
+            .withoutProcedureColumnMetaDataAccess()
+            .declareParameters(
+                new SqlOutParameter("return", Types.NUMERIC),
+                new SqlParameter("p_order_id", Types.NUMERIC),
+                new SqlParameter("p_new_status", Types.VARCHAR),
+                new SqlParameter("p_reason", Types.VARCHAR)
             );
     }
 
