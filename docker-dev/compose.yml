@@ -96,6 +96,22 @@ services:
       <<: *java-depends
       oracle:
         condition: service_healthy
+  order-service:
+    <<: *java-app
+    build:
+      context: ../order-service
+    profiles: [order-service]
+    environment:
+      <<: *java-env
+      SERVER_PORT: 8081
+      DB_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      INVENTORY_URL: http://inventory-service:8082
+    ports:
+      - '8081:8081'
+    depends_on:
+      <<: *java-depends
+      oracle:
+        condition: service_healthy
 volumes:
   oracle_data:
   kafka_data:
