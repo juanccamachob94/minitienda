@@ -57,6 +57,12 @@
             <artifactId>spring-boot-starter-restclient</artifactId>
         </dependency>
 
+        <!-- Kafka: publicar el outbox y consumir resulados de inventario -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+
         <!-- Genera metadatos de @ConfigurationProperties (autocompletado en el IDE) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
