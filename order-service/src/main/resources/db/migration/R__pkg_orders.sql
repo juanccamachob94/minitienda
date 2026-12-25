@@ -27,6 +27,10 @@ CREATE OR REPLACE PACKAGE pkg_orders AS
     p_new_status  IN VARCHAR2,
     p_reason      IN VARCHAR2 DEFAULT NULL
   ) RETURN NUMBER;
+
+  -- Ventas por día (solo pedidos CONFIRMED) de los últimos p_days días, hoy incluido.
+  -- Devuelve un cursor con las columnas day (YYYY-MM-DD), orders y revenue.
+  FUNCTION daily_sales(p_days IN NUMBER DEFAULT 7) RETURN SYS_REFCURSOR;
 END pkg_orders;
 /
 
@@ -221,6 +225,21 @@ CREATE OR REPLACE PACKAGE BODY pkg_orders AS
       ROLLBACK TO sp_change_status;
       RAISE;
   END change_status;
+
+  FUNCTION daily_sales(p_days IN NUMBER DEFAULT 7) RETURN SYS_REFCURSOR IS
+    l_cursor  SYS_REFCURSOR;
+  BEGIN
+    OPEN l_cursor FOR
+      SELECT TO_CHAR(TRUNC(created_at), 'YYYY-MM-DD') AS day,
+             COUNT(*)                                 AS orders,
+             SUM(total)                               AS revenue
+        FROM orders
+       WHERE status = c_confirmed
+         AND created_at >= TRUNC(SYSDATE) - (NVL(p_days, 7) - 1)
+       GROUP BY TRUNC(created_at)
+       ORDER BY TRUNC(created_at);
+    RETURN l_cursor;  -- quien llama lo recorre y lo cierra
+  END daily_sales;
 
 END pkg_orders;
 /
