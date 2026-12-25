@@ -1,5 +1,6 @@
 package com.minitienda.orders.events;
 
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 import org.slf4j.Logger;
@@ -18,6 +19,7 @@ public class InventoryResultListener {
         this.procedures = procedures;
     }
 
+    @KafkaListener(topics = "${app.topics.inventory-results}")
     public void onInventoryResult(InventoryResultEvent event) {
         OrderStatus newStatus = "RESERVED".equals(event.status()) ? OrderStatus.CONFIRMED : OrderStatus.REJECTED;
 
