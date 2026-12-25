@@ -42,4 +42,4 @@ app:
     inventory-results: shop.inventory.results
   outbox:
     poll-interval-ms: 500
-    batch size: 50
+    batch-size: 50
